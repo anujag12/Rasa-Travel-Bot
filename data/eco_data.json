@@ -1,0 +1,211 @@
+{
+  "_note": "Demo dataset used because a free Amadeus API key was not available. Hotel and transport entries are illustrative examples for coursework purposes, not live listings. Emission factors are approximate, sourced from publicly published averages (e.g. UK DEFRA/BEIS style transport emission factors), used only for teaching-level estimation.",
+  "eco_hotels": [
+    {
+      "name": "Green Leaf Boutique Hotel",
+      "city": "Amsterdam",
+      "price_per_night": 90,
+      "eco_rating": 5,
+      "certification": "Green Key"
+    },
+    {
+      "name": "Solar Stay Hostel",
+      "city": "Amsterdam",
+      "price_per_night": 45,
+      "eco_rating": 4,
+      "certification": "EU Ecolabel"
+    },
+    {
+      "name": "Casa Natura",
+      "city": "Lisbon",
+      "price_per_night": 70,
+      "eco_rating": 5,
+      "certification": "Green Key"
+    },
+    {
+      "name": "Riverside Eco Inn",
+      "city": "Vienna",
+      "price_per_night": 85,
+      "eco_rating": 4,
+      "certification": "Austrian Ecolabel"
+    },
+    {
+      "name": "Nordic Sustainable Suites",
+      "city": "Copenhagen",
+      "price_per_night": 110,
+      "eco_rating": 5,
+      "certification": "Green Key"
+    },
+    {
+      "name": "Old Town Eco Lodge",
+      "city": "Rome",
+      "price_per_night": 75,
+      "eco_rating": 3,
+      "certification": "Legambiente Turismo"
+    },
+    {
+      "name": "Spree Eco Lodge",
+      "city": "Berlin",
+      "price_per_night": 80,
+      "eco_rating": 4,
+      "certification": "EU Ecolabel"
+    },
+    {
+      "name": "Le Jardin Vert",
+      "city": "Paris",
+      "price_per_night": 100,
+      "eco_rating": 4,
+      "certification": "EU Ecolabel"
+    },
+    {
+      "name": "Eco Marais Hostel",
+      "city": "Paris",
+      "price_per_night": 55,
+      "eco_rating": 5,
+      "certification": "Green Key"
+    },
+    {
+      "name": "Hotel Gaudi Sostenible",
+      "city": "Barcelona",
+      "price_per_night": 95,
+      "eco_rating": 4,
+      "certification": "EU Ecolabel"
+    },
+    {
+      "name": "Gracia Eco Stay",
+      "city": "Barcelona",
+      "price_per_night": 60,
+      "eco_rating": 5,
+      "certification": "Biosphere Certified"
+    }
+  ],
+  "transport_options": [
+    {
+      "mode": "train",
+      "typical_emission_factor_kg_per_km": 0.041,
+      "description": "Regional and intercity rail"
+    },
+    {
+      "mode": "car",
+      "typical_emission_factor_kg_per_km": 0.171,
+      "description": "Average petrol car, 1 passenger"
+    },
+    {
+      "mode": "flight",
+      "typical_emission_factor_kg_per_km": 0.246,
+      "description": "Short-haul economy flight"
+    }
+  ],
+  "default_city_distances_km": {
+    "amsterdam": 450,
+    "lisbon": 1850,
+    "vienna": 900,
+    "copenhagen": 750,
+    "rome": 1300,
+    "berlin": 650,
+    "paris": 350,
+    "barcelona": 1050
+  },
+  "offset_programs": {
+    "_note": "Illustrative teaching-level data. Prices per tonne are approximate, vary by project and year, and must be checked on each provider's own site before paying. Listed for information only - no affiliation or endorsement.",
+    "programs": [
+      {
+        "name": "Atmosfair",
+        "kind": "Non-profit, flight-focused",
+        "approx_eur_per_tonne": 25,
+        "url": "https://www.atmosfair.de/en/",
+        "why": "German non-profit that publishes how each project is funded and verified."
+      },
+      {
+        "name": "myclimate",
+        "kind": "Non-profit, travel calculator",
+        "approx_eur_per_tonne": 30,
+        "url": "https://www.myclimate.org/",
+        "why": "Swiss foundation with a travel-specific calculator and Gold Standard projects."
+      },
+      {
+        "name": "Gold Standard",
+        "kind": "Certification for offset projects",
+        "approx_eur_per_tonne": 20,
+        "url": "https://www.goldstandard.org/",
+        "why": "Independent standard that certifies climate projects; look for its label when comparing offers."
+      }
+    ]
+  },
+  "public_transport": {
+    "_note": "Short overviews of each city's public transport systems, used when the live OpenStreetMap lookup fails and alongside it. Names of systems and tickets only, no prices, so nothing goes out of date quickly.",
+    "london": {
+      "systems": [
+        "Underground (Tube)",
+        "Overground and Elizabeth line",
+        "buses",
+        "DLR and trams"
+      ],
+      "tickets": "Tap in and out with a contactless card or an Oyster card; daily fare caps apply."
+    },
+    "paris": {
+      "systems": [
+        "Métro",
+        "RER commuter trains",
+        "buses and trams"
+      ],
+      "tickets": "A Navigo Easy card or single tickets; the Métro and RER share one network."
+    },
+    "berlin": {
+      "systems": [
+        "U-Bahn (metro)",
+        "S-Bahn (city trains)",
+        "trams and buses"
+      ],
+      "tickets": "One zone ticket covers all of them; the monthly Deutschlandticket also covers regional trains."
+    },
+    "amsterdam": {
+      "systems": [
+        "Trams",
+        "Metro",
+        "buses and ferries"
+      ],
+      "tickets": "An OV-chipkaart, or a contactless card where accepted."
+    },
+    "rome": {
+      "systems": [
+        "Metro (lines A, B, B1 and C)",
+        "buses and trams",
+        "regional trains"
+      ],
+      "tickets": "A time-based Roma ticket or a 24, 48 or 72-hour pass."
+    },
+    "barcelona": {
+      "systems": [
+        "Metro (TMB)",
+        "buses and trams",
+        "Rodalies commuter trains"
+      ],
+      "tickets": "The T-casual multi-trip card or a day pass."
+    },
+    "lisbon": {
+      "systems": [
+        "Metro",
+        "buses and the historic trams",
+        "trains to Cascais and Sintra"
+      ],
+      "tickets": "A rechargeable Viva Viagem card, or a 24-hour pass."
+    },
+    "vienna": {
+      "systems": [
+        "U-Bahn (metro)",
+        "trams",
+        "buses and S-Bahn"
+      ],
+      "tickets": "24, 48 or 72-hour Wiener Linien tickets, or a weekly ticket."
+    },
+    "copenhagen": {
+      "systems": [
+        "Metro",
+        "S-train",
+        "buses and harbour buses"
+      ],
+      "tickets": "Zone tickets (Rejsekort or the DOT app), or a city pass."
+    }
+  }
+}

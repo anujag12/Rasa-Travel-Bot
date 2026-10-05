@@ -1,0 +1,351 @@
+version: "3.1"
+
+intents:
+  - greet
+  - goodbye
+  - affirm
+  - deny
+  - thank
+  - plan_trip
+  - provide_destination
+  - provide_dates
+  - provide_budget
+  - provide_sustainability_preference
+  - ask_carbon_footprint
+  - ask_carbon_methodology
+  - ask_carbon_offset
+  - ask_data_privacy
+  - delete_my_data
+  - ask_public_transport
+  # Set by the reset_command pipeline step for typed commands like "reset" or "clear", so it needs no
+  # training examples.
+  - reset_chat
+  # Keyboard mash. It has its own intent because DIET can be sure and wrong on random
+  # text ("xkqjzwpv blorf" was `deny` at 66%), which skipped the fallback.
+  - gibberish
+  - ask_recommendation
+  - request_human_advisor
+  - request_transport_mode
+  # Button-only intents (like reopen_trip below): the "switch to a lower-carbon mode?" answer
+  # and the "did this change your plan?" answer.
+  - confirm_transport_choice
+  - impact_yes
+  - impact_somewhat
+  - impact_no
+  - modify_trip_slot
+  # Only sent by the frontend as /reopen_trip{...} (history sidebar), never typed,
+  # so it needs no training examples, only this declaration.
+  - reopen_trip
+  - out_of_scope
+
+entities:
+  - destination
+  - origin
+  - budget
+  - dates
+  - sustainability_level
+  - transport_mode
+
+slots:
+  origin:
+    type: text
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: trip_form
+            requested_slot: origin
+
+  destination:
+    type: text
+    # from_text only. A partial entity ("next" from "next month") used to win over the
+    # full text and gave wrong values.
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: trip_form
+            requested_slot: destination
+
+  travel_dates:
+    type: text
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: trip_form
+            requested_slot: travel_dates
+
+  budget:
+    type: float
+    mappings:
+      - type: from_entity
+        entity: budget
+        conditions:
+          - active_loop: trip_form
+            requested_slot: budget
+      - type: from_text
+        conditions:
+          - active_loop: trip_form
+            requested_slot: budget
+
+  # What matters most for the trip: high = lowest carbon, medium = balance, low = best price.
+  # It decides how stays are ranked. Buttons send the entity; typed answers are read by the validator.
+  sustainability_level:
+    type: categorical
+    values:
+      - low
+      - medium
+      - high
+    mappings:
+      - type: from_entity
+        entity: sustainability_level
+        conditions:
+          - active_loop: trip_form
+            requested_slot: sustainability_level
+      - type: from_text
+        conditions:
+          - active_loop: trip_form
+            requested_slot: sustainability_level
+
+  transport_mode:
+    type: text
+    mappings:
+      - type: from_entity
+        entity: transport_mode
+
+  # Set by actions only. nudged_from: the mode we suggested a switch away from. The other two make
+  # the suggestion and the feedback question happen once per trip.
+  nudged_from:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: custom
+  mode_choice_logged:
+    type: bool
+    influence_conversation: false
+    mappings:
+      - type: custom
+  impact_asked:
+    type: bool
+    influence_conversation: false
+    mappings:
+      - type: custom
+
+  user_email:
+    type: text
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: handover_form
+            requested_slot: user_email
+
+  fallback_count:
+    type: float
+    initial_value: 0
+    mappings:
+      - type: custom
+
+  carbon_category:
+    type: categorical
+    values:
+      - green
+      - amber
+      - red
+    mappings:
+      - type: custom
+
+  # Multi-city trips: destination stays the first stop, so the single-destination checks
+  # still work. extra_destinations holds the later stops, set only by validate_next_stop.
+  extra_destinations:
+    type: list
+    mappings:
+      - type: custom
+
+  # "Add another stop, or is that the whole trip?" (a yes/no), asked after the destination
+  # and after each added stop.
+  add_another_stop:
+    type: text
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: trip_form
+            requested_slot: add_another_stop
+
+  # The next stop, asked only after add_another_stop is "yes" (see ValidateTripForm.required_slots).
+  next_stop:
+    type: text
+    mappings:
+      - type: from_text
+        conditions:
+          - active_loop: trip_form
+            requested_slot: next_stop
+
+  # Set by a validator that already sent its own prompt for a rejected slot. The matching
+  # action_ask_trip_form_<slot> then skips its generic re-ask and clears this. Without it,
+  # one turn showed two different prompts for the same question.
+  skip_generic_reask:
+    type: bool
+    mappings:
+      - type: custom
+
+forms:
+  trip_form:
+    # Without ignored_intents the active form takes every turn, so the interruption rules in
+    # rules.yml never run. This is what lets "talk to a human" or "cancel" leave the form.
+    ignored_intents:
+      - request_human_advisor
+      - deny
+      - plan_trip
+      # Lets the Back button fix an earlier slot while a later one is asked.
+      - modify_trip_slot
+      # The frontend sends /greet on every page load. Without this, a refresh mid-form was
+      # taken as an answer ("Did you mean Krummhörn?").
+      - greet
+      # Side questions are answered, then the form goes on.
+      - ask_data_privacy
+      - ask_carbon_offset
+      - ask_carbon_methodology
+      - ask_public_transport
+      - delete_my_data
+      - reset_chat
+    # Rasa checks the slot mappings against this list. The real slots (with the multi-city
+    # loop) come from ValidateTripForm.required_slots() and take precedence at runtime.
+    required_slots:
+      - origin
+      - destination
+      - add_another_stop
+      - next_stop
+      - travel_dates
+      - budget
+      - sustainability_level
+
+  handover_form:
+    ignored_intents:
+      - deny
+      - plan_trip
+      - greet
+      - delete_my_data
+      - reset_chat
+    required_slots:
+      - user_email
+
+responses:
+  utter_greet:
+    - text: "Hi, I'm the Go-Eco Travel Advisor. I plan lower-carbon trips. Ready to start? (Privacy: I only use what you type here to plan your trip - ask me \"what data do you store\" any time.)"
+      buttons:
+        - title: "Plan a trip"
+          payload: "/plan_trip"
+        - title: "Ask about carbon footprint"
+          payload: "/ask_carbon_footprint"
+        - title: "Talk to a human advisor"
+          payload: "/request_human_advisor"
+
+  utter_data_privacy:
+    - text: >-
+        Here's what happens to your data. This chat keeps the trip details you type (cities, dates, budget)
+        and the conversation itself so the bot can remember context; it is stored in a database on this
+        service for evaluating and improving the bot, and chats with no activity for 30 days are deleted
+        automatically. Nothing is sold or shared for advertising. If you ask for a human advisor, your email
+        and trip context are passed to them only for that request. Your location, if you use the location
+        button, is processed in your browser only - just the nearest city name is sent, and public transport
+        information is looked up from OpenStreetMap by city name only. Trip history in the
+        sidebar lives in your own browser: "Clear" removes it. You can delete this conversation and any advisor
+        request from the server at any time with the "Delete my chat data" button, or by typing "delete my data"
+        (GDPR right to erasure). Separately, the service keeps a few anonymous counters (for example how
+        many people picked the lower-carbon option); they hold no email, chat text or user id, so they cannot
+        be tied back to you.
+      buttons:
+        - title: "Plan a trip"
+          payload: "/plan_trip"
+        - title: "Talk to a human advisor"
+          payload: "/request_human_advisor"
+
+  utter_no_problem:
+    - text: "No problem! Let me know if you'd like to plan a trip or ask anything else."
+      buttons:
+        - title: "Plan a trip"
+          payload: "/plan_trip"
+        - title: "Ask about carbon footprint"
+          payload: "/ask_carbon_footprint"
+
+  utter_goodbye:
+    - text: "Safe and sustainable travels! 🌱"
+
+  utter_thank:
+    - text: "You're welcome! Let me know if you'd like to plan another eco-friendly trip."
+
+
+  utter_ask_user_email:
+    - text: "To connect you with a human travel advisor, could I get your email address?"
+
+  utter_default_fallback_stage_1:
+    - text: "I'm not completely sure what you mean. Could you choose one of these options?"
+      buttons:
+        - title: "Plan a trip"
+          payload: "/plan_trip"
+        - title: "Carbon estimate"
+          payload: "/ask_carbon_footprint"
+        - title: "Recommendations"
+          payload: "/ask_recommendation"
+        - title: "Talk to a human"
+          payload: "/request_human_advisor"
+
+  utter_default_fallback_stage_2:
+    - text: "I'm still having difficulty understanding your request. Let me connect you with a human travel advisor instead."
+
+  utter_out_of_scope:
+    - text: "I'm focused on sustainable travel planning, so I can't help with that. Would you like to plan a trip or get a carbon estimate?"
+      buttons:
+        - title: "Plan a trip"
+          payload: "/plan_trip"
+        - title: "Carbon estimate"
+          payload: "/ask_carbon_footprint"
+        - title: "Talk to a human"
+          payload: "/request_human_advisor"
+
+  utter_flow_cancelled:
+    - text: "No problem, I've stopped that. Let me know if you'd like to plan a trip or ask anything else."
+
+actions:
+  - action_show_route_options
+  - action_confirm_transport_choice
+  - action_record_impact_feedback
+  - action_get_eco_recommendations
+  - action_get_activities
+  - action_human_handover
+  - action_reset_fallback_count
+  - action_reset_trip_slots
+  - action_show_next_steps
+  - action_default_fallback
+  - action_handle_trip_form_deny
+  - action_handle_handover_deny
+  - action_handle_trip_form_greet
+  - action_handle_handover_form_greet
+  - action_handle_trip_form_plan_trip
+  - action_handle_trip_form_modify_slot
+  - action_handle_trip_form_human_request
+  - action_start_trip_from_free_text
+  - action_handle_provide_intent_outside_form
+  - action_explain_carbon_methodology
+  - action_show_carbon_offsets
+  - action_handle_trip_form_info_question
+  - action_modify_trip_slot
+  - action_reopen_saved_trip
+  - action_show_trip_summary
+  - action_ask_trip_form_origin
+  - action_ask_trip_form_destination
+  - action_ask_trip_form_add_another_stop
+  - action_ask_trip_form_next_stop
+  - action_ask_trip_form_travel_dates
+  - action_ask_trip_form_budget
+  - action_ask_trip_form_sustainability_level
+  - action_delete_my_data
+  - action_reset_chat
+  - action_say_goodbye
+  - action_show_public_transport
+  - action_handle_human_request
+  - action_confirm_trip_details
+  - validate_trip_form
+  - validate_handover_form
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true

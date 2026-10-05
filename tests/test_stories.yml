@@ -1,0 +1,384 @@
+version: "3.1"
+
+# NOTE: Form-based flows (trip_form, handover_form) are exercised manually
+# via `rasa shell` and documented with a transcript in the report, rather
+# than as automated test stories here. Hand-written test stories for forms
+# need an exact turn-by-turn event sequence (slot_was_set, action_listen,
+# etc.) that is easy to get subtly wrong and produce misleading failures;
+# the flows below are the ones that can be verified reliably in this way.
+
+stories:
+
+- story: greet and goodbye
+  steps:
+    - user: |
+        hi
+      intent: greet
+    - action: utter_greet
+    - user: |
+        bye
+      intent: goodbye
+    - action: action_say_goodbye
+
+- story: user says thanks
+  steps:
+    - user: |
+        thank you
+      intent: thank
+    - action: utter_thank
+
+- story: out of scope request is politely declined
+  steps:
+    - user: |
+        tell me a joke
+      intent: out_of_scope
+    - action: utter_out_of_scope
+
+- story: user asks about data privacy
+  steps:
+    - user: |
+        what data do you store
+      intent: ask_data_privacy
+    - action: utter_data_privacy
+
+- story: user asks about offsets before planning a trip
+  steps:
+    - user: |
+        how can I offset this
+      intent: ask_carbon_offset
+    - action: action_show_carbon_offsets
+
+- story: affirming the greeting offer starts trip planning
+  steps:
+    - user: |
+        hello
+      intent: greet
+    - action: utter_greet
+    - user: |
+        yes please
+      intent: affirm
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+
+- story: methodology question after a finished trip
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - user: |
+        how do you calculate these emissions
+      intent: ask_carbon_methodology
+    - action: action_explain_carbon_methodology
+
+- story: switching transport mode after a finished trip
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - user: |
+        show me the train option instead
+      intent: request_transport_mode
+    - action: action_show_route_options
+
+- story: modifying a finished trip
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - user: |
+        change the destination to Lisbon
+      intent: modify_trip_slot
+    - action: action_modify_trip_slot
+
+- story: offset question after a finished trip
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - user: |
+        how can I offset this trip
+      intent: ask_carbon_offset
+    - action: action_show_carbon_offsets
+
+- story: privacy question mid-form resumes the form
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - user: |
+        what data do you store
+      intent: ask_data_privacy
+    - action: action_handle_trip_form_info_question
+
+- story: offset question mid-form resumes the form
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - user: |
+        can I offset my emissions
+      intent: ask_carbon_offset
+    - action: action_handle_trip_form_info_question
+
+- story: denying mid-form cancels the trip form
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - user: |
+        no never mind
+      intent: deny
+    - action: action_handle_trip_form_deny
+
+- story: greeting mid-form resets to a clean start
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - user: |
+        hi
+      intent: greet
+    - action: action_handle_trip_form_greet
+
+- story: modifying a detail mid-form
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - user: |
+        actually change the budget to 500
+      intent: modify_trip_slot
+    - action: action_handle_trip_form_modify_slot
+
+- story: low-confidence message triggers the two-stage fallback
+  steps:
+    - user: |
+        blorp zonk
+      intent: nlu_fallback
+    - action: action_default_fallback
+
+- story: budget given outside a form is handled
+  steps:
+    - user: |
+        my budget is 600
+      intent: provide_budget
+    - action: action_handle_provide_intent_outside_form
+
+- story: dates given outside a form are handled
+  steps:
+    - user: |
+        10 to 14 October
+      intent: provide_dates
+    - action: action_handle_provide_intent_outside_form
+
+- story: destination given outside a form is handled
+  steps:
+    - user: |
+        I want to go to Lisbon
+      intent: provide_destination
+    - action: action_handle_provide_intent_outside_form
+
+- story: thanks then goodbye after a finished trip
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - user: |
+        thanks a lot
+      intent: thank
+    - action: utter_thank
+    - user: |
+        bye
+      intent: goodbye
+    - action: action_say_goodbye
+
+- story: asking for a human after methodology question
+  steps:
+    - user: |
+        where does your data come from
+      intent: ask_carbon_methodology
+    - action: action_explain_carbon_methodology
+    - user: |
+        I want to speak to an advisor
+      intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - active_loop: null
+    - action: action_human_handover
+
+- story: keyboard mash goes through the two-stage fallback
+  steps:
+    - user: |
+        xkqjzwpv blorf
+      intent: gibberish
+    - action: action_default_fallback
+
+- story: a plain no outside any form is acknowledged
+  steps:
+    - user: |
+        no thanks
+      intent: deny
+    - action: utter_no_problem
+
+- story: methodology question mid-form resumes the form
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - user: |
+        how do you calculate this
+      intent: ask_carbon_methodology
+    - action: action_handle_trip_form_info_question
+
+- story: greeting after a finished trip
+  steps:
+    - user: |
+        I want to plan a green trip
+      intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - user: |
+        hello
+      intent: greet
+    - action: utter_greet
+
+- story: held-out - wipe my data
+  steps:
+    - intent: delete_my_data
+      user: |
+        please erase everything you have on me
+    - action: action_delete_my_data
+
+- story: held-out - wipe my data while planning
+  steps:
+    - intent: plan_trip
+      user: |
+        help me plan a trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: delete_my_data
+      user: |
+        actually delete my chat data
+    - action: action_delete_my_data
+    - active_loop: null
+
+- story: held-out - public transport question
+  steps:
+    - intent: ask_public_transport
+      user: |
+        how easy is it to get about [Oslo](destination) without a car
+    - action: action_show_public_transport
+
+- story: held-out - typed reset while planning
+  steps:
+    - intent: plan_trip
+      user: |
+        help me plan a trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: reset_chat
+      user: |
+        clear
+    - action: action_reset_chat
+    - active_loop: null
+
+
+- story: held-out - user answers the switch suggestion
+  steps:
+    - intent: request_transport_mode
+      user: |
+        can we do this by [flight](transport_mode) instead
+    - action: action_show_route_options
+    - intent: confirm_transport_choice
+    - action: action_confirm_transport_choice
+
+- story: held-out - user answers the impact question
+  steps:
+    - intent: impact_yes
+    - action: action_record_impact_feedback

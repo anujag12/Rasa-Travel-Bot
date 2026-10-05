@@ -1,0 +1,23 @@
+# Secrets and local environment
+.env
+venv/
+.hf_cache/
+
+# Trained models and Rasa cache (rebuild with `rasa train`)
+models/
+.rasa/
+
+# Chat history and hand-over requests (contain user text and emails)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+
+# Generated test output
+results_*/
+
+# Python and OS files
+__pycache__/
+*.pyc
+*.log
+.DS_Store

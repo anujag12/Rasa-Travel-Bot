@@ -1,0 +1,8 @@
+action_endpoint:
+  url: "http://localhost:5055/webhook"
+
+# Stores every conversation in a local SQLite file so it can be inspected later (testing section).
+tracker_store:
+  type: SQL
+  dialect: "sqlite"
+  db: "conversation.db"

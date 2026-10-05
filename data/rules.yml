@@ -1,0 +1,335 @@
+version: "3.1"
+
+rules:
+
+# Clear old slots first, so "Plan a trip" or Reset after a finished trip really starts fresh.
+- rule: activate trip form
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+
+# Reset must also work in the middle of the form; otherwise "/plan_trip" was stored as the
+# answer to the open question. The guard action checks the text too, because vague text
+# ("somewhere green and not too pricey") can be classified as plan_trip and would wipe every slot.
+- rule: reset interrupts trip form
+  condition:
+    - active_loop: trip_form
+  steps:
+    - intent: plan_trip
+    - action: action_handle_trip_form_plan_trip
+
+# Reset also works in the middle of the email question.
+- rule: reset interrupts handover form
+  condition:
+    - active_loop: handover_form
+  steps:
+    - intent: plan_trip
+    - action: action_deactivate_loop
+    - active_loop: null
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+
+# "yes" after the greeting acts like the "Plan a trip" button.
+- rule: affirm starts trip planning
+  steps:
+    - intent: affirm
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+
+- rule: submit trip form
+  condition:
+    - active_loop: trip_form
+  steps:
+    - action: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+# The table already shows every mode, so a transport question just shows it again.
+# Only outside the form, so it cannot hijack a slot question.
+- rule: user requests a different transport mode
+  condition:
+    - active_loop: null
+  steps:
+    - intent: request_transport_mode
+    - action: action_show_route_options
+
+- rule: user answers the switch-to-a-lower-carbon-mode suggestion
+  condition:
+    - active_loop: null
+  steps:
+    - intent: confirm_transport_choice
+    - action: action_confirm_transport_choice
+
+- rule: user answers "did this change your plan?"
+  condition:
+    - active_loop: null
+  steps:
+    - or:
+        - intent: impact_yes
+        - intent: impact_somewhat
+        - intent: impact_no
+    - action: action_record_impact_feedback
+
+# These two intents used to rely on TEDPolicy alone, and after retraining "what hotels do
+# you recommend in Lisbon" was mispredicted at 99.8% confidence. A rule makes it certain.
+- rule: user asks for a recommendation directly
+  condition:
+    - active_loop: null
+  steps:
+    - intent: ask_recommendation
+    - action: action_get_eco_recommendations
+
+- rule: user asks for a carbon footprint directly
+  condition:
+    - active_loop: null
+  steps:
+    - intent: ask_carbon_footprint
+    - action: action_show_route_options
+
+# Surfaces the live/estimated labels and the hotel disclaimer when a user asks how we know.
+- rule: explain carbon/certification methodology when asked
+  steps:
+    - intent: ask_carbon_methodology
+    - action: action_explain_carbon_methodology
+
+- rule: explain carbon offsets when asked
+  steps:
+    - intent: ask_carbon_offset
+    - action: action_show_carbon_offsets
+
+# A typed reset command (see nlu_components/reset_command.py) does what the Reset button does. It also works
+# inside a form, because reset_chat is an ignored intent.
+- rule: reset the chat
+  steps:
+    - intent: reset_chat
+    - action: action_reset_chat
+
+# Public transport in a city. Mid-form the guard action checks the text, then the form goes on.
+- rule: public transport question
+  condition:
+    - active_loop: null
+  steps:
+    - intent: ask_public_transport
+    - action: action_show_public_transport
+
+- rule: public transport question mid-form, then resume the form
+  condition:
+    - active_loop: trip_form
+  steps:
+    - intent: ask_public_transport
+    - action: action_handle_trip_form_info_question
+
+# Erase this chat on request. It works inside a form too, because delete_my_data is an ignored intent.
+- rule: delete my chat data
+  steps:
+    - intent: delete_my_data
+    - action: action_delete_my_data
+
+- rule: answer data privacy questions
+  steps:
+    - intent: ask_data_privacy
+    - action: utter_data_privacy
+
+- rule: privacy question mid-form, then resume the form
+  condition:
+    - active_loop: trip_form
+  steps:
+    - intent: ask_data_privacy
+    - action: action_handle_trip_form_info_question
+
+- rule: offset question mid-form, then resume the form
+  condition:
+    - active_loop: trip_form
+  steps:
+    - intent: ask_carbon_offset
+    - action: action_handle_trip_form_info_question
+
+- rule: methodology question mid-form, then resume the form
+  condition:
+    - active_loop: trip_form
+  steps:
+    - intent: ask_carbon_methodology
+    - action: action_handle_trip_form_info_question
+
+# The guard action checks the text first: a whole trip that was misread as a human request must
+# start the trip form, not a handover. Otherwise it starts the handover form.
+- rule: activate handover form
+  steps:
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+
+# "Talk to a human" must work in the middle of the form. The guard action checks the text,
+# because vague text ("idk man just somewhere not too far") can be classified as
+# request_human_advisor and would send someone to a human they never asked for.
+- rule: human handover interrupts trip form
+  condition:
+    - active_loop: trip_form
+  steps:
+    - intent: request_human_advisor
+    - action: action_handle_trip_form_human_request
+
+# A plain "no" or "never mind" must be able to stop the form. The guard action checks the
+# text for a real refusal, because a garbled answer like "notanemail" can be classified as
+# `deny` with high confidence and would cancel the whole form.
+- rule: deny cancels trip form
+  condition:
+    - active_loop: trip_form
+  steps:
+    - intent: deny
+    - action: action_handle_trip_form_deny
+
+# Same problem in the handover form: "never mind" was rejected as an invalid email, with no way out.
+- rule: deny cancels handover form
+  condition:
+    - active_loop: handover_form
+  steps:
+    - intent: deny
+    - action: action_handle_handover_deny
+
+# The frontend sends /greet on every page load and refresh; it must reset an open form.
+# "active_loop: null" is a plain rule step, because a runtime event from a custom action let
+# the policy restart the form right after. The guard action checks the text, since a word like
+# "delhi" can be classified as `greet` and would wipe the trip.
+- rule: greet resets an active trip form to a clean start
+  condition:
+    - active_loop: trip_form
+  steps:
+    - intent: greet
+    - action: action_handle_trip_form_greet
+
+- rule: greet resets an active handover form to a clean start
+  condition:
+    - active_loop: handover_form
+  steps:
+    - intent: greet
+    - action: action_handle_handover_form_greet
+
+- rule: submit handover form
+  condition:
+    - active_loop: handover_form
+  steps:
+    - action: handover_form
+    - active_loop: null
+    # This action writes its own confirmation from the slots we actually have.
+    - action: action_human_handover
+
+# Change a detail after the form has finished ("actually change destination to Berlin").
+- rule: modify a completed trip detail
+  condition:
+    - active_loop: null
+  steps:
+    - intent: modify_trip_slot
+    - action: action_modify_trip_slot
+
+# Reopen a trip from the history sidebar. Its own action: the edit action would say "couldn't tell what" if nothing changed.
+- rule: reopen a saved trip from history
+  condition:
+    - active_loop: null
+  steps:
+    - intent: reopen_trip
+    - action: action_reopen_saved_trip
+
+# A correction phrased as a statement ("lower my budget to 300 euros") is classified as provide_budget /
+# provide_dates, not modify_trip_slot. The same state covers a first message that holds trip facts, so this
+# action starts a trip if none exists and edits one if a destination is set.
+- rule: sustainability preference outside a form
+  condition:
+    - active_loop: null
+  steps:
+    - intent: provide_sustainability_preference
+    - action: action_handle_provide_intent_outside_form
+
+- rule: provide_budget outside a form
+  condition:
+    - active_loop: null
+  steps:
+    - intent: provide_budget
+    - action: action_handle_provide_intent_outside_form
+
+- rule: provide_dates outside a form
+  condition:
+    - active_loop: null
+  steps:
+    - intent: provide_dates
+    - action: action_handle_provide_intent_outside_form
+
+- rule: provide_destination outside a form
+  condition:
+    - active_loop: null
+  steps:
+    - intent: provide_destination
+    - action: action_handle_provide_intent_outside_form
+
+# The Back button can correct an earlier answer while the form asks a later question. The guard action
+# checks the text: "Paris, and can we skip ahead, I dont have time for 20 questions" could be read as
+# modify_trip_slot and make a €20 budget. The edit action ends with an explicit FollowupAction back to the form;
+# chaining with wait_for_user_input: false let the policy wipe the value just set.
+- rule: modify a trip detail while the trip form is still active
+  condition:
+    - active_loop: trip_form
+  steps:
+    - intent: modify_trip_slot
+    - action: action_handle_trip_form_modify_slot
+
+- rule: a plain no outside any form is acknowledged
+  condition:
+    - active_loop: null
+  steps:
+    - intent: deny
+    - action: utter_no_problem
+
+- rule: greeting outside any form always gets the greeting
+  condition:
+    - active_loop: null
+  steps:
+    - intent: greet
+    - action: utter_greet
+
+- rule: goodbye outside any form
+  condition:
+    - active_loop: null
+  steps:
+    - intent: goodbye
+    - action: action_say_goodbye
+
+- rule: thanks outside any form
+  condition:
+    - active_loop: null
+  steps:
+    - intent: thank
+    - action: utter_thank
+
+- rule: gibberish goes through the two-stage fallback
+  steps:
+    - intent: gibberish
+    - action: action_default_fallback
+
+# Two-stage fallback (see ActionDefaultFallback): explicit for low NLU confidence here, and
+# Rasa also calls the same action by name for low Core confidence, with no rule needed for that
+# path. A guard in the action itself stops the two triggers from double-counting one miss.
+- rule: fallback for low NLU confidence
+  steps:
+    - intent: nlu_fallback
+    - action: action_default_fallback
+
+- rule: say goodbye anytime the user says goodbye
+  steps:
+    - intent: goodbye
+    - action: action_say_goodbye
+
+- rule: respond to thanks anytime
+  steps:
+    - intent: thank
+    - action: utter_thank

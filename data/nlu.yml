@@ -1,0 +1,592 @@
+version: "3.1"
+
+nlu:
+- intent: greet
+  examples: |
+    - hi
+    - hello
+    - hey
+    - good morning
+    - good afternoon
+    - hey there
+    - hi there
+    - hello bot
+    - yo
+    - good afternoon
+    - hello, is anyone there
+    - hey there
+    - greetings
+    - hi bot
+    - yo
+    - hello friend
+    - hey, how are you
+
+- intent: goodbye
+  examples: |
+    - bye
+    - goodbye
+    - see you
+    - see you later
+    - talk to you later
+    - that's all, bye
+    - bye bye
+    - bye for now
+    - I have to go now
+    - thanks, goodbye
+    - that will be all
+    - ok bye then
+    - until next time
+    - farewell
+    - I'm done here, goodbye
+    - laters
+    - gotta run, bye
+
+- intent: affirm
+  examples: |
+    - yes
+    - yep
+    - sure
+    - correct
+    - that's right
+    - sounds good
+    - yes please
+    - of course
+    - yes that's fine
+    - of course
+    - definitely
+    - right, go on
+    - yeah go for it
+    - that's correct
+    - exactly right
+    - ok yes
+    - totally
+    - yes I agree
+
+- intent: deny
+  examples: |
+    - no
+    - nope
+    - nah
+    - not really
+    - no thanks
+    - I don't think so
+    - never mind
+    - cancel
+    - stop
+    - forget it
+    - I don't want to do this anymore
+    - I don't want to give my email
+    - I'd rather not
+    - no, don't do that
+    - I changed my mind
+    - no I don't want that
+    - stop please
+    - leave it for now
+    - no, forget the whole thing
+    - I don't want to continue
+    - never mind that
+    - not now thanks
+    - no it's fine, drop it
+
+- intent: thank
+  examples: |
+    - thanks
+    - thank you
+    - thanks a lot
+    - much appreciated
+    - thank you so much
+    - thanks, that was useful
+    - thank you very much
+    - much appreciated
+    - that's really helpful, thanks
+    - brilliant, thanks
+    - ta very much
+    - perfect, thank you
+    - thanks for your help
+
+- intent: plan_trip
+  examples: |
+    - I want to plan a trip
+    - can you help me plan a trip
+    - I'd like to plan a sustainable trip
+    - help me plan an eco-friendly holiday
+    - I want to go on holiday
+    - let's plan a trip
+    - I'm looking to travel somewhere green
+    - plan me a trip
+    - I want to travel sustainably
+    - can we plan a vacation
+    - help me book an eco holiday
+    - help me book a sustainable holiday
+    - can you book me an eco-friendly trip
+    - I'd like to book a green holiday
+    - I want a trip with a low carbon footprint
+    - can you plan a green weekend break for me
+    - please arrange an environmentally friendly holiday
+    - I'd like to go somewhere without wrecking the planet
+    - set up a new eco trip for me
+    - I need help organising a sustainable vacation
+    - let's plan something with lower emissions
+    - can we plan a city break that's kind to the environment
+
+- intent: provide_destination
+  examples: |
+    - I want to go to [Amsterdam](destination)
+    - [Lisbon](destination)
+    - travelling to [Barcelona](destination)
+    - [Rome](destination) please
+    - somewhere in [Portugal](destination)
+    - I'm thinking of [Copenhagen](destination)
+    - [Berlin](destination)
+    - how about [Vienna](destination)
+    - [Paris](destination) sounds nice
+    - I'd like to visit [Kyoto](destination)
+    - I want to go to [Prague](destination)
+    - I want to go to [Madrid](destination)
+    - I'd like to go to [Rome](destination)
+    - [Madrid](destination) please
+    - [Prague](destination) please
+    - let's go to [Vienna](destination)
+    - my destination is [Berlin](destination)
+    - destination: [Amsterdam](destination)
+    - [London](destination)
+    - I want to go to [London](destination)
+    - how about [London](destination)
+    - flying to [London](destination)
+    - [India](destination)
+    - [France](destination)
+    - [Germany](destination)
+    - [Italy](destination)
+    - [Japan](destination)
+    - [Egypt](destination)
+    - [Morocco](destination)
+    - [Dubai](destination)
+    - [Munich](destination)
+    - [Sydney](destination)
+    - I want to go to [India](destination)
+    - somewhere in [France](destination)
+    - how about [Munich](destination)
+    - [Tokyo](destination) please
+
+- intent: provide_dates
+  examples: |
+    - [10 to 14 October](dates)
+    - [next weekend](dates)
+    - from [1st to 5th of March](dates)
+    - [June 12 to June 20](dates)
+    - sometime in [July](dates)
+    - [15-20 September](dates)
+    - [the first week of December](dates)
+    - [tomorrow to next Sunday](dates)
+    - [Flexible dates](dates)
+    - [flexible](dates)
+    - I'm flexible
+    - [This weekend](dates)
+    - [In 2 weeks](dates)
+    - [Next month](dates)
+    - no fixed dates yet
+    - [mid September](dates)
+    - from [2 to 9 August](dates)
+    - [late July](dates)
+    - [the last week of February](dates)
+    - around [early October](dates)
+    - [5th - 12th June](dates)
+
+- intent: provide_budget
+  examples: |
+    - my budget is [600](budget) euros
+    - around [800](budget)
+    - I have about [1200](budget) to spend
+    - [500](budget) euros
+    - budget of [2000](budget)
+    - roughly [300](budget)
+    - [1500](budget) euros total
+    - I can afford [700](budget)
+    - limit is [1000](budget) euros
+    - up to [450](budget) at most
+    - [1800](budget) is what I've got
+    - I'm willing to pay [550](budget)
+    - [250](budget) max
+    - budget's about [950](budget) total
+    - I've saved [1400](budget) for it
+    - my limit is [900](budget)
+    - I'm budgeting [1100](budget)
+    - [2200](budget) all included
+    - I'll spend up to [1600](budget)
+    - [750](budget) is my ceiling
+    - my budget is roughly [1300](budget)
+    - I've got [850](budget) to play with
+    - about [2400](budget) in total
+    - budget is [650](budget) euros max
+    - [1000](budget) all in
+    - let's say [1700](budget)
+    - I'd like to keep it under [900](budget)
+
+- intent: ask_public_transport
+  examples: |
+    - how is public transport in [Paris](destination)
+    - is there public transport in [Rome](destination)
+    - how do I get around [Lisbon](destination) without a car
+    - what is the metro like in [Berlin](destination)
+    - can I get around [Vienna](destination) by tram
+    - public transport in [Munich](destination)
+    - how good are the buses in [Barcelona](destination)
+    - tell me about getting around [Amsterdam](destination)
+    - do they have a subway in [Prague](destination)
+    - is [Copenhagen](destination) easy to get around without a car
+    - what are the local transport options in [Athens](destination)
+    - how do I get around the city
+    - is there good public transport there
+    - how easy is it to get around without a car
+    - are there trams or a metro in [Budapest](destination)
+    - getting around [Zurich](destination) by public transport
+    - what's the public transit situation in [London](destination)
+    - can I use trains and buses to get around [Madrid](destination)
+    - local transport in [Kyoto](destination)
+    - how do locals get around in [Krakow](destination)
+    - what public transport is available near [Rome](destination)
+    - is the metro reliable in [Paris](destination)
+    - underground and bus options in [London](destination)
+    - I want to know about public transport there
+    - what about buses and trams in [Lisbon](destination)
+    - how would I move around [Berlin](destination) without renting a car
+    - is it easy to use public transit in [Vienna](destination)
+    - do I need a car in [Copenhagen](destination) or is public transport enough
+
+- intent: delete_my_data
+  examples: |
+    - delete my data
+    - erase my chat history
+    - please delete everything you stored about me
+    - I want my data deleted
+    - forget everything about me
+    - wipe my conversation from your servers
+    - delete my chat data
+    - remove my personal data
+    - I'd like you to erase my information
+    - clear my data from your system
+    - I want to use my right to be forgotten
+    - delete this conversation from the server
+    - remove everything you know about me
+    - forget me please
+    - could you forget me
+    - can you remove what you have stored about me
+    - get rid of my data
+    - I don't want you to keep my chat
+    - erase my messages
+    - please remove my chat from your database
+    - I withdraw my consent, delete everything
+    - delete all my information
+    - wipe my data
+    - can you erase what you saved about me
+    - please forget everything I told you
+
+- intent: provide_sustainability_preference
+  examples: |
+    - sustainability is very important to me
+    - it's very important
+    - somewhat important
+    - not a priority for me
+    - I care a lot about the environment
+    - not that important
+    - it matters a lot
+    - low priority
+    - high priority on sustainability
+    - I don't really care about the eco side
+    - eco-friendliness is not a big thing for me
+    - being green is a big deal for me
+    - I want the greenest option possible
+    - the environment isn't really a concern
+    - pretty important I'd say
+    - sustainability barely matters to me
+    - it's a medium priority
+
+- intent: ask_carbon_footprint
+  examples: |
+    - what's the carbon footprint of this trip
+    - how much CO2 will this trip produce
+    - can you estimate the emissions
+    - what is my carbon footprint
+    - how green is this option
+    - how much carbon will I emit
+    - carbon estimate please
+    - tell me the emissions for this trip
+    - what's my CO2 output for this journey
+    - what's the CO2 output for this trip
+    - how much carbon does this journey produce
+    - what's my carbon output
+    - how green is this route
+    - is this route eco-friendly
+    - how sustainable is the journey
+    - what is the environmental impact of this route
+    - what emissions will the journey create
+    - how much CO2 does getting there produce
+    - give me the carbon numbers for my route
+    - how polluting is this trip
+    - what's the climate cost of this journey
+    - tell me the CO2 for going there
+    - how many kilograms of CO2 will I produce
+    - what is the carbon cost of my route
+    - how much do my travel emissions come to
+    - show me the CO2 for my journey
+    - what's the total emissions for this trip
+
+- intent: ask_carbon_methodology
+  examples: |
+    - how did you calculate that
+    - is that number exact
+    - where does this carbon data come from
+    - what source is this figure from
+    - how accurate is this estimate
+    - is this an exact measurement
+    - how do you know the carbon footprint
+    - why is this hotel considered sustainable
+    - who verifies these certifications
+    - is this certification independently verified
+    - how was this figure worked out
+    - what's the methodology behind this
+    - is that carbon number a real measurement
+    - how confident are you in that number
+    - what's the difference between the train and flight emissions actually based on
+    - CO2 output please
+    - what's the cheapest option to get there
+    - which is cheaper, the train or the car
+    - why is there no price shown for the train
+    - how much does the flight cost
+    - what's the ticket price for the train
+    - how much will this journey pollute
+    - can I really rely on these numbers
+    - what method is behind the CO2 figures
+    - how are the emissions calculated
+    - what's your source for the carbon data
+    - how are the eco ratings decided
+    - is the emissions data accurate
+    - what do you base the emission estimates on
+    - are these figures reliable
+    - what data are these numbers based on
+    - how did you come up with the emission values
+    - explain how the emissions are worked out
+    - what's behind your carbon estimates
+    - where do your sustainability ratings come from
+    - how reliable is the CO2 calculation
+
+- intent: ask_recommendation
+  examples: |
+    - what do you recommend
+    - give me some recommendations
+    - what are the best eco-friendly options
+    - suggest something sustainable
+    - what hotels do you recommend
+    - recommend a green hotel
+    - what transport options are best
+    - show me sustainable activities
+    - which choice is greenest
+    - what's the most sustainable option for me
+    - any suggestions for eco-friendly things to do
+    - what would you pick for the environment
+    - which hotel is best for sustainability
+    - what should I choose to keep emissions low
+    - what do you advise for a low-carbon stay
+    - can you suggest a good eco hotel
+    - what's the best green option you have
+    - which eco-friendly hotels do you have
+    - give me your top sustainable picks
+    - where should I stay to stay green
+    - what are your best eco choices
+    - suggest some low-impact activities
+    - what would you choose for a sustainable trip
+    - any good green places to stay
+    - what do you think is the most eco-friendly choice
+    - show me your greenest suggestions
+
+- intent: request_human_advisor
+  examples: |
+    - get me a real agent
+    - put me through to an agent
+    - can I speak to an agent
+    - I want an agent
+    - connect me with a live agent
+    - I want to talk to a human
+    - can I speak to a real person
+    - connect me with an advisor
+    - I need human help
+    - this is too complicated, can someone help
+    - talk to a travel advisor
+    - I want a human agent
+    - can a person help me instead
+    - I'd like to speak to someone
+    - I want to speak to someone
+    - can I speak to someone please
+    - put me through to someone
+    - is there someone I can talk to
+    - I'd rather talk to a real person
+    - I need a real expert to help me
+    - can a human take over
+    - I'd prefer to talk to an actual person
+    - is there someone I can speak with
+    - transfer me to a travel specialist
+    - I want to talk to your team, not a bot
+
+- intent: request_transport_mode
+  examples: |
+    - I'd rather take the [train](transport_mode)
+    - show me [train](transport_mode) options instead
+    - can I go by [train](transport_mode) instead
+    - I want to travel by [train](transport_mode)
+    - switch to [flight](transport_mode)
+    - I'd prefer to travel by [flight](transport_mode)
+    - use the [train](transport_mode) instead
+    - what about going by [car](transport_mode)
+    - show me [flight](transport_mode) options
+    - I'll take the [train](transport_mode)
+    - can we do this by [train](transport_mode)
+    - I'd like the [train](transport_mode) option please
+    - let's look at going by [car](transport_mode)
+    - show me what the [train](transport_mode) would be like
+    - compare with the [flight](transport_mode) please
+    - I'd like to see the [car](transport_mode) option
+
+- intent: modify_trip_slot
+  examples: |
+    - actually can we change the destination to [Berlin](destination)
+    - change destination to [Rome](destination)
+    - can we go to [Paris](destination) instead
+    - actually I want to go to [Vienna](destination) instead
+    - switch my destination to [Amsterdam](destination)
+    - let's change the budget to [400](budget)
+    - actually my budget is [1200](budget)
+    - can you change my origin to [Paris](origin)
+    - I'd rather leave from [Berlin](origin)
+    - actually I'm travelling from [Amsterdam](origin) instead
+    - change my starting city to [Rome](origin)
+    - update the destination to [Lisbon](destination)
+    - actually let's make it [Copenhagen](destination) instead
+    - set my budget to [500](budget) instead
+    - please update the budget, make it [1000](budget)
+    - can we make the budget [750](budget)
+    - modify my budget to [300](budget)
+    - alter the destination to [Copenhagen](destination)
+    - I'd like to depart from [Paris](origin) instead
+
+- intent: out_of_scope
+  examples: |
+    - what's the weather today
+    - tell me a joke
+    - who won the football match
+    - what's your favourite colour
+    - can you do my homework
+    - sing me a song
+    - what time is it
+    - what time is it now
+    - recommend a movie
+    - recommend a good book
+    - recommend a restaurant near me
+    - can you help me with my taxes
+    - what's the capital of France
+    - play some music
+    - tell me a story
+    - what's 2 plus 2
+    - how do I cook pasta
+    - what's the best smartphone to buy
+    - who is the president of France
+    - translate this sentence into Spanish
+    - help me write an essay
+    - what's a good workout routine
+    - how do I fix my laptop
+    - tell me about the stock market
+    - what's the population of Brazil
+    - can you book me a taxi
+    - how tall is Mount Everest
+    - give me a recipe for lasagna
+    - what's 15 times 12
+    - who invented the telephone
+    - what's the meaning of life
+    - can you order me a coffee
+    - how do I learn to play guitar
+    - what's trending on social media today
+    - is it going to rain tomorrow
+    - help me choose a laptop
+    - what's the score of the match
+    - explain quantum physics
+    - what are today's headlines
+    - how do I lose weight fast
+    - who is the richest person in the world
+    - can you set an alarm for 7am
+    - play some music
+    - what's your favourite colour
+    - write me a python script
+    - how old is the universe
+    - tell me about the history of Rome
+    - what's the exchange rate for dollars
+
+- intent: ask_carbon_offset
+  examples: |
+    - how can I offset this
+    - can I offset my carbon emissions
+    - what are carbon offsets
+    - how much would it cost to offset this trip
+    - offset my flight emissions
+    - are there offset programs I can use
+    - how do I make this trip carbon neutral
+    - can I compensate for the CO2 of this journey
+    - which carbon offset provider should I use
+    - is offsetting worth it
+    - can I pay to neutralise my emissions
+    - how could I cancel out the carbon from this trip
+    - what organisations do offsets
+    - is it possible to offset my flight
+    - how much to compensate the emissions of this journey
+    - are offset programmes trustworthy
+
+- intent: ask_data_privacy
+  examples: |
+    - what data do you store
+    - is my data safe
+    - do you keep my personal information
+    - what happens to my email
+    - are you GDPR compliant
+    - who can see my conversation
+    - how do you use my data
+    - can you delete my data
+    - what is your privacy policy
+    - do you share my details with anyone
+    - is this chat private
+    - is this chat GDPR friendly
+    - is my chat history kept
+    - do you record this conversation
+    - where is my chat data stored
+    - who can see what I type here
+    - what happens to my messages
+    - do you store my personal details
+    - can I ask for my data to be erased
+    - how do you handle my information
+    - is my data secure
+    - where does my information go
+
+- intent: gibberish
+  examples: |
+    - asdfgh jklqw
+    - qwerty zxcvb
+    - hjkl uiop
+    - zxcv bnmq
+    - lkjhg poiuy
+    - mnbv cxzl
+    - ghjk vbnm rty
+    - pqowie ruty
+    - aslkdj fhgqp
+    - xcvbn wert
+    - zzkx qqpl
+    - brfg tlkm nvcx
+    - poiu lkjh mnbv
+    - yuiop hjklz
+    - qazwsx edcrfv
+    - ksjdhf sdkfjh
+    - wxyz vuts rqpo
+    - fdsa jkl
+    - ppqq rrss ttvv
+    - bnvcx lkjhgf
+    - tyuio fghjk
+    - mxkq plzt wjvn
+    - gfdsa hjkl
+    - cvbn wsxe
+    - rtyu sdfg

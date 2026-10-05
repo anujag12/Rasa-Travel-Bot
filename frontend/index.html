@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Go-Eco Travel Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css?v=12" />
+</head>
+<body>
+  <a class="skip-link" href="#chat-input">Skip to chat input</a>
+  <div class="app">
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 4C11 4 4 12.5 4 22c0 8 6.5 14 16 14s16-6 16-14C36 12.5 29 4 20 4Z" fill="#c1653a"/>
+            <path d="M20 9v22M20 9c-5 5-9 8-9 14M20 9c5 5 9 8 9 14" stroke="#16332a" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <div>
+          <h1>Go-Eco Travel Advisor</h1>
+          <span class="brand-sub">
+            <svg class="route-dot" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <circle cx="5" cy="19" r="2" fill="#c1653a"/>
+              <circle cx="19" cy="5" r="2" fill="#c1653a"/>
+              <path d="M5 19C10 19 8 9 19 5" stroke="#c1653a" stroke-width="1.3" stroke-dasharray="2 2" fill="none"/>
+            </svg>
+            Plans lower-carbon trips
+          </span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="back-btn" class="btn btn-ghost" type="button">&larr; Back</button>
+        <button id="edit-btn" class="btn btn-ghost" type="button" aria-expanded="false" aria-controls="trip-panel">&#9998; Edit</button>
+        <button id="reset-btn" class="btn btn-ghost" type="button">&#8635; Reset</button>
+        <button id="handover-btn" class="btn btn-primary" type="button">🧑‍💼 Talk to a human</button>
+        <button id="admin-btn" class="btn btn-admin" type="button" aria-haspopup="dialog" aria-label="Admin portal (advisors only)" title="Admin portal (advisors only)">
+          <span>Admin</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="handover-banner" class="handover-banner" hidden role="status">
+      You have been connected to a human travel advisor.
+    </div>
+
+    <main class="layout" id="main">
+
+      <aside class="history-panel" aria-labelledby="history-title">
+        <div class="history-panel-header">
+          <h2 id="history-title">🧳 Your trips</h2>
+          <button id="clear-history-btn" class="btn btn-ghost btn-small" type="button">Clear</button>
+        </div>
+        <div id="clear-confirm-slot"></div>
+        <div id="trip-history" class="trip-history-list">
+          <p class="trip-hint">Trips you complete will appear here.</p>
+        </div>
+        <div class="history-panel-footer">
+          <button id="erase-btn" class="btn btn-erase" type="button">Delete my chat data</button>
+        </div>
+      </aside>
+
+      <section class="conversation" aria-label="Chat with the Go-Eco Travel Advisor">
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions" tabindex="0" aria-label="Conversation"></div>
+
+        <form id="chat-form" class="chat-form">
+          <label for="chat-input" class="sr-only">Type your message</label>
+          <input id="chat-input" type="text" autocomplete="off" placeholder="Type your reply, or tap an option above..." />
+          <button type="submit" aria-label="Send">&#10148;</button>
+        </form>
+
+        <div id="privacy-note" class="privacy-note" role="note" hidden>
+          <span>&#128274; Your chat is stored to plan your trip and improve the bot. No ads, nothing sold.</span>
+          <button type="button" id="privacy-ask" class="privacy-link">What data is stored?</button>
+          <button type="button" id="privacy-dismiss" class="privacy-dismiss" aria-label="Dismiss privacy note">&times;</button>
+        </div>
+      </section>
+
+      <aside class="trip-panel" id="trip-panel" aria-labelledby="trip-title" hidden>
+        <h2 id="trip-title">🗺️ Your trip</h2>
+        <dl id="trip-summary" class="trip-fields">
+          <div class="trip-field" data-field="origin">
+            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
+            <div class="field-body"><dt>From</dt><dd id="tf-origin">—</dd></div>
+            <button type="button" class="field-edit-btn" aria-label="Edit origin">&#9998;</button>
+          </div>
+          <div class="trip-field field-destination" data-field="destination">
+            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22s7-7.4 7-12.5A7 7 0 0 0 5 9.5C5 14.6 12 22 12 22Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="9.5" r="2.3" fill="currentColor"/></svg>
+            <div class="field-body"><dt>To</dt><dd id="tf-destination">—</dd></div>
+            <button type="button" class="field-edit-btn" aria-label="Edit destination">&#9998;</button>
+          </div>
+          <div class="trip-field" data-field="dates">
+            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M4 9.5h16M8 3v3.5M16 3v3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            <div class="field-body"><dt>Dates</dt><dd id="tf-dates">—</dd></div>
+            <button type="button" class="field-edit-btn" aria-label="Edit dates">&#9998;</button>
+          </div>
+          <div class="trip-field" data-field="budget">
+            <svg class="field-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="1.6"/><path d="M12 7.5v9M9.5 15c0 1.1 1.1 2 2.5 2s2.5-.7 2.5-1.8c0-2.4-5-1.4-5-3.8 0-1.1 1.1-1.8 2.5-1.8s2.5.7 2.5 1.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <div class="field-body"><dt>Budget</dt><dd id="tf-budget">—</dd></div>
+            <button type="button" class="field-edit-btn" aria-label="Edit budget">&#9998;</button>
+          </div>
+        </dl>
+        <div id="field-editor-slot"></div>
+        <p class="trip-hint">Tap &#9998; on any row to change it.</p>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- Admin portal, embedded. The portal itself is a separate page/origin (port 8090)
+       so its login and data stay isolated from the chat's scripts; it is only
+       loaded the first time the shield icon is used. -->
+  <div id="admin-overlay" class="admin-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="admin-overlay-title">
+    <div class="admin-sheet">
+      <div class="admin-sheet-bar">
+        <h2 id="admin-overlay-title">Admin portal</h2>
+        <div class="admin-sheet-actions">
+          <a class="btn btn-ghost admin-newtab" href="http://localhost:8090/" target="_blank" rel="noopener">Open in new tab &#8599;</a>
+          <button id="admin-close" class="btn btn-ghost" type="button">&times; Close</button>
+        </div>
+      </div>
+      <iframe id="admin-frame" class="admin-frame" title="Admin portal: human handover requests"></iframe>
+      <div id="admin-fallback" class="admin-fallback" hidden role="status">
+        <p id="admin-fallback-msg"></p>
+        <a class="btn btn-primary admin-newtab" href="http://localhost:8090/" target="_blank" rel="noopener">Open the admin portal in a new tab</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js?v=12"></script>
+  <script src="admin-launcher.js?v=5"></script>
+</body>
+</html>

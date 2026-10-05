@@ -1,0 +1,45 @@
+recipe: default.v1
+assistant_id: go-eco-travel-advisor
+language: en
+
+# DIET pipeline, as the brief recommends (good accuracy and speed on CPU).
+pipeline:
+  # Custom typo fixer (nlu_components/spell_correction.py). It changes the raw text, so it
+  # must run before the tokenizer.
+  - name: nlu_components.spell_correction.SpellCorrectionComponent
+  - name: WhitespaceTokenizer
+  - name: RegexFeaturizer
+  - name: LexicalSyntacticFeaturizer
+  - name: CountVectorsFeaturizer
+  - name: CountVectorsFeaturizer
+    analyzer: char_wb
+    min_ngram: 1
+    max_ngram: 4
+  # DistilBERT embeddings next to our own features (the brief's optional upgrade). Chosen by
+  # measurement (NLU_COMPARISON.md): +6 points intent accuracy and dates
+  # F1 0.71 -> 0.94, for about 25 ms per message. spaCy scored worse.
+  - name: LanguageModelFeaturizer
+    model_name: distilbert
+    model_weights: distilbert-base-uncased
+  - name: DIETClassifier
+    epochs: 100
+  - name: EntitySynonymMapper
+  - name: ResponseSelector
+    epochs: 100
+  # Below the threshold Rasa fires nlu_fallback, which our two-stage fallback handles.
+  - name: FallbackClassifier
+    threshold: 0.3
+    ambiguity_threshold: 0.1
+  # Exact reset commands ("reset", "clear", "start new") become the reset_chat intent, whatever the
+  # classifier guessed. Runs last so it has the final word.
+  - name: nlu_components.reset_command.ResetCommandComponent
+
+policies:
+  - name: MemoizationPolicy
+  - name: RulePolicy
+  - name: UnexpecTEDIntentPolicy
+    max_history: 5
+    epochs: 100
+  - name: TEDPolicy
+    max_history: 5
+    epochs: 100
