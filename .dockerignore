@@ -1,0 +1,13 @@
+venv/
+.env
+.git/
+.rasa/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+results_*/
+architecture.png
+architecture-diagram.html
+NLU_COMPARISON.md

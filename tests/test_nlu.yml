@@ -1,0 +1,210 @@
+version: "3.1"
+
+# Held-out evaluation set: phrasings deliberately different from
+# data/nlu.yml (a script in the project checks there is no overlap),
+# including typos, casual/terse wording and longer sentences.
+
+nlu:
+- intent: greet
+  examples: |
+    - hiya
+    - good evening
+    - hello there
+    - hey bot
+    - morning!
+    - hi, anyone home
+    - howdy
+    - hellooo
+
+- intent: goodbye
+  examples: |
+    - ok goodbye for now
+    - that's all, cheers
+    - I'm off now
+    - talk soon
+    - catch you later
+    - have a nice day, bye
+
+- intent: affirm
+  examples: |
+    - yep that works
+    - sure, go ahead
+    - absolutely
+    - sounds right to me
+    - yes please do
+    - yes exactly
+
+- intent: deny
+  examples: |
+    - no way
+    - certainly not
+    - no, leave it
+    - no thank you
+    - nah, skip it
+    - cancel that
+
+- intent: thank
+  examples: |
+    - cheers, that helps
+    - many thanks
+    - appreciate it
+    - thx a lot
+    - great, thank you so much
+
+- intent: plan_trip
+  examples: |
+    - I'd like to organise a green trip
+    - I'm after a sustainable holiday, can you sort it
+    - I want to plan a low-carbon getaway
+    - can you help me arrange a sustainable city break
+    - let's start planning my next journey
+    - I need a trip planned with a small footprint
+    - plan me a greener weekend away
+    - start a new trip
+
+- intent: provide_destination
+  examples: |
+    - I fancy [Prague](destination)
+    - could we do [Madrid](destination)
+    - let's head to [Vienna](destination)
+    - what about [Copenhagen](destination)
+    - I'd love to see [Lisbon](destination)
+    - [Barcelona](destination), I think
+    - take me to [Amsterdam](destination)
+    - [Rome](destination) would be lovely
+
+- intent: provide_dates
+  examples: |
+    - [12 to 18 May](dates)
+    - [early June](dates)
+    - around [late August](dates)
+    - [3-7 November](dates)
+    - [the second week of April](dates)
+    - [the weekend after next](dates)
+    - I'm flexible on timing
+
+- intent: provide_budget
+  examples: |
+    - I can spend about [750](budget) euros
+    - [900](budget) is my limit
+    - my budget is around [1100](budget)
+    - somewhere near [350](budget) euros
+    - [2500](budget) all in
+
+- intent: provide_sustainability_preference
+  examples: |
+    - being green matters a great deal to me
+    - I don't mind about eco stuff much
+    - moderately important
+    - sustainability is my top priority
+    - it isn't a big factor for me
+    - I'd say quite important
+
+- intent: ask_carbon_footprint
+  examples: |
+    - what would the CO2 be for getting there
+    - how eco-friendly is this route
+    - how much carbon will this trip emit
+    - what is the emissions figure for my trip
+    - tell me the footprint of going there
+    - how bad is this journey for the climate
+
+- intent: ask_carbon_methodology
+  examples: |
+    - where do these emission numbers come from
+    - how do you work out the CO2 figure
+    - can I trust these estimates
+    - who checks the hotel eco labels
+    - what formula do you use for emissions
+    - are the certifications verified
+
+- intent: ask_recommendation
+  examples: |
+    - what would you suggest for a green stay
+    - any eco hotel tips
+    - recommend somewhere sustainable to sleep
+    - which option is best for the planet
+    - got any ideas for low impact things to do
+
+- intent: request_human_advisor
+  examples: |
+    - put me through to a person
+    - can someone from your team call me
+    - can a real travel expert help me
+    - I want a human to look at this
+    - I need an actual expert, not a bot
+    - get me an agent please
+
+- intent: request_transport_mode
+  examples: |
+    - I'd rather go by [train](transport_mode)
+    - show me the [flight](transport_mode) option
+    - can we look at the [car](transport_mode) instead
+    - what about taking the [train](transport_mode)
+    - I prefer to fly, show [flight](transport_mode)
+
+- intent: modify_trip_slot
+  examples: |
+    - change the destination to [Lisbon](destination)
+    - actually make it [Paris](destination) instead
+    - I'd rather start from [Rome](origin)
+    - update my budget to [650](budget)
+    - switch my starting city to [Berlin](origin)
+    - can we go to [Vienna](destination) instead
+
+- intent: ask_carbon_offset
+  examples: |
+    - how do I offset the emissions from this journey
+    - what does it cost to make this trip carbon neutral
+    - tell me about offset schemes
+    - can I pay to cancel out my flight emissions
+    - which offset organisations are reputable
+    - is carbon compensation any good
+
+- intent: ask_public_transport
+  examples: |
+    - what's it like getting around [Seville](destination) on public transport
+    - can you tell me about the metro system in [Milan](destination)
+    - is [Porto](destination) walkable or should I use buses
+    - how do people commute in [Lyon](destination)
+    - any public transit in [Oslo](destination)
+    - will I need taxis or is transit good in [Dublin](destination)
+    - how is the local transport there
+    - are there trams in [Brussels](destination)
+
+- intent: delete_my_data
+  examples: |
+    - can you delete what you've saved about me
+    - erase all my messages from the server
+    - please forget me
+    - remove my data please
+    - I want to exercise my right to erasure
+    - delete my conversation
+
+- intent: ask_data_privacy
+  examples: |
+    - what do you do with my email address
+    - how is my personal data handled
+    - are my details protected under GDPR
+    - do you keep my conversations
+    - who has access to what I type
+    - can I have my data deleted
+
+- intent: out_of_scope
+  examples: |
+    - how do I bake sourdough
+    - what's a good pizza place near me
+    - who won the football last night
+    - write me a poem about cats
+    - what's the capital of Australia
+    - help me with my maths homework
+    - what's the weather like on Mars
+
+- intent: gibberish
+  examples: |
+    - xkqjzwpv blorf
+    - qwrtzp mnbvc
+    - asdkjh qweoiu
+    - zzzz yyyy
+    - vmnb qzxw plk
+    - hgfd trewq

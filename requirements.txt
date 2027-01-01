@@ -1,0 +1,7 @@
+rasa[transformers]==3.6.21
+rasa-sdk==3.6.2
+requests==2.31.0
+python-dotenv==1.0.1
+# Rasa needs an older `packaging` than many tools default to. Pinned so a fresh install
+# does not upgrade it out from under Rasa's imports.
+packaging>=20.0,<21.0

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>Admin - Go-Eco Travel Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 40 40" fill="none">
+          <path d="M20 4C11 4 4 12.5 4 22c0 8 6.5 14 16 14s16-6 16-14C36 12.5 29 4 20 4Z" fill="#c1653a"/>
+          <path d="M20 9v22M20 9c-5 5-9 8-9 14M20 9c5 5 9 8 9 14" stroke="#16332a" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <div>
+        <h1>Go-Eco Admin</h1>
+        <span class="brand-sub">Human handover requests</span>
+      </div>
+    </div>
+    <div class="topbar-actions" id="topbar-actions" hidden>
+      <a class="btn btn-ghost" id="export-link" href="/api/export.csv" download>Export CSV</a>
+      <button class="btn btn-ghost" id="logout-btn" type="button">Log out</button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- Login -->
+    <section id="login-view" class="login-card" hidden aria-labelledby="login-title">
+      <h2 id="login-title">Admin login</h2>
+      <p class="muted">For travel advisors only. Requests here contain users' email addresses.</p>
+      <form id="login-form" autocomplete="off">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password" />
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button class="btn btn-primary" type="submit">Log in</button>
+      </form>
+    </section>
+
+    <div id="tabs" class="tabs" role="group" aria-label="Portal section" hidden>
+      <button type="button" class="chip" data-tab="requests" aria-pressed="true">Requests</button>
+      <button type="button" class="chip" data-tab="impact" aria-pressed="false">Impact</button>
+    </div>
+
+    <!-- Impact -->
+    <section id="impact-view" class="impact" hidden aria-labelledby="impact-title">
+      <h2 id="impact-title">Impact</h2>
+      <p class="muted">Anonymous counters from the chat. They hold no email, session or message text.</p>
+      <div class="stat-grid" id="impact-stats"></div>
+      <div class="impact-lists" id="impact-lists"></div>
+      <p class="muted impact-note">These numbers show choices and answers inside the chat. They are not proof that travel emissions fell in the real world.</p>
+    </section>
+
+    <!-- Dashboard -->
+    <div id="dash-view" class="dash" hidden>
+      <section class="list-pane" aria-labelledby="list-title">
+        <h2 id="list-title" class="sr-only">Handover requests</h2>
+        <div class="filters" role="group" aria-label="Filter by status">
+          <button type="button" class="chip" data-status="" aria-pressed="true">All <span class="count" data-count="all">0</span></button>
+          <button type="button" class="chip" data-status="new" aria-pressed="false">New <span class="count" data-count="new">0</span></button>
+          <button type="button" class="chip" data-status="in_progress" aria-pressed="false">In progress <span class="count" data-count="in_progress">0</span></button>
+          <button type="button" class="chip" data-status="resolved" aria-pressed="false">Resolved <span class="count" data-count="resolved">0</span></button>
+        </div>
+        <label for="search" class="sr-only">Search requests</label>
+        <input id="search" type="search" placeholder="Search email, city, notes..." />
+        <ul id="request-list" class="request-list"></ul>
+        <p id="empty-list" class="muted empty" hidden>No handover requests yet. They appear here when a user asks for a human and gives an email.</p>
+      </section>
+
+      <section class="detail-pane" id="detail-pane" aria-live="polite" aria-labelledby="detail-title">
+        <div id="detail-empty" class="detail-empty">
+          <h2 id="detail-title">Select a request</h2>
+          <p class="muted">Choose one from the list to see the trip details and conversation.</p>
+        </div>
+        <div id="detail" hidden>
+          <div class="detail-head">
+            <div>
+              <h2 id="detail-heading">Request</h2>
+              <p class="muted" id="detail-meta"></p>
+            </div>
+            <span class="badge" id="detail-badge"></span>
+          </div>
+
+          <dl class="fields" id="detail-fields"></dl>
+
+          <div class="edit-row">
+            <div>
+              <label for="status-select">Status</label>
+              <select id="status-select">
+                <option value="new">New</option>
+                <option value="in_progress">In progress</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+            <a class="btn btn-ghost" id="reply-link" href="#" target="_blank" rel="noopener">Email user</a>
+          </div>
+
+          <label for="notes">Advisor notes</label>
+          <textarea id="notes" rows="4" maxlength="5000" placeholder="Internal notes - never shown to the user."></textarea>
+          <div class="save-row">
+            <button class="btn btn-primary" id="save-btn" type="button">Save changes</button>
+            <span id="save-status" class="muted" role="status"></span>
+          </div>
+
+          <h3>Conversation</h3>
+          <ol class="transcript" id="transcript"></ol>
+
+          <div class="danger-zone">
+            <button class="btn btn-danger" id="delete-btn" type="button">Erase this request</button>
+            <span class="muted">Permanently deletes it, including the email address.</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="admin.js"></script>
+</body>
+</html>

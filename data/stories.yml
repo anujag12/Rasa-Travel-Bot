@@ -1,0 +1,754 @@
+version: "3.1"
+
+stories:
+
+- story: happy path trip planning
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+- story: user asks for carbon footprint directly
+  steps:
+    - intent: ask_carbon_footprint
+    - action: action_show_route_options
+
+- story: user asks for recommendation directly
+  steps:
+    - intent: ask_recommendation
+    - action: action_get_eco_recommendations
+
+- story: user requests a human advisor directly
+  steps:
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - active_loop: null
+    - action: action_human_handover
+
+- story: trip planning then request human advisor
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - active_loop: null
+    - action: action_human_handover
+
+- story: greet and goodbye
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: goodbye
+    - action: action_say_goodbye
+
+- story: user says thanks
+  steps:
+    - intent: thank
+    - action: utter_thank
+
+- story: out of scope message
+  steps:
+    - intent: out_of_scope
+    - action: utter_out_of_scope
+
+# --- Multi-city itinerary ---------------------------------------------
+
+- story: multi-city trip with two extra stops
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+- story: multi-city trip where the user declines any extra stop
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: request_transport_mode
+    - action: action_show_route_options
+
+- story: multi-city trip then a human advisor is requested
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - active_loop: null
+    - action: action_human_handover
+
+- story: a front-loaded first message is handled outside any form
+  steps:
+    - intent: provide_destination
+    - action: action_handle_provide_intent_outside_form
+
+- story: user cancels while still adding stops to a multi-city trip
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: deny
+    - action: action_handle_trip_form_deny
+    - active_loop: null
+
+# --- Country as destination or origin ----------------------------------
+
+- story: a country offers its own cities as the destination
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+- story: a country with no curated-city mapping is explained as a region
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+- story: a country offered with no curated city leads to a human advisor
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: request_human_advisor
+    - action: action_handle_trip_form_human_request
+    - active_loop: null
+    - action: handover_form
+    - active_loop: handover_form
+    - active_loop: null
+    - action: action_human_handover
+
+# --- Past dates rejected -------------------------------------------------
+
+- story: a past date is rejected then corrected
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+- story: an end date before the start date is rejected then corrected
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+# --- Ethics / info questions, standalone and mid-form -------------------
+
+- story: a privacy question is answered on its own
+  steps:
+    - intent: ask_data_privacy
+    - action: utter_data_privacy
+
+- story: an offset question is answered on its own
+  steps:
+    - intent: ask_carbon_offset
+    - action: action_show_carbon_offsets
+
+- story: a methodology question is answered on its own
+  steps:
+    - intent: ask_carbon_methodology
+    - action: action_explain_carbon_methodology
+
+- story: a privacy question mid-form is answered and the form resumes
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: ask_data_privacy
+    - action: action_handle_trip_form_info_question
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+- story: an offset question mid-form is answered and the form resumes
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: ask_carbon_offset
+    - action: action_handle_trip_form_info_question
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+- story: a methodology question mid-form is answered and the form resumes
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: ask_carbon_methodology
+    - action: action_handle_trip_form_info_question
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+# --- Mind-changes and post-completion edits ------------------------------
+
+- story: destination is changed after a trip is complete
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: modify_trip_slot
+    - action: action_modify_trip_slot
+
+- story: budget is changed after a trip is complete
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: provide_budget
+    - action: action_handle_provide_intent_outside_form
+
+- story: origin is changed after a trip is complete
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: modify_trip_slot
+    - action: action_modify_trip_slot
+
+- story: two edits are made back to back after a trip is complete
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: modify_trip_slot
+    - action: action_modify_trip_slot
+    - intent: provide_budget
+    - action: action_handle_provide_intent_outside_form
+
+- story: a trip detail is corrected while the form is still asking a later one
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: modify_trip_slot
+    - action: action_handle_trip_form_modify_slot
+    - active_loop: trip_form
+
+- story: a saved trip is reopened from the history sidebar
+  steps:
+    - intent: reopen_trip
+    - action: action_reopen_saved_trip
+
+# --- Fallback and recovery ------------------------------------------------
+
+- story: a single low-confidence message is recovered with a gentle re-prompt
+  steps:
+    - intent: nlu_fallback
+    - action: action_default_fallback
+
+- story: two consecutive low-confidence messages escalate to a human advisor
+  steps:
+    - intent: nlu_fallback
+    - action: action_default_fallback
+    - intent: nlu_fallback
+    - action: action_default_fallback
+    - active_loop: handover_form
+
+- story: keyboard-mash gibberish goes through the two-stage fallback
+  steps:
+    - intent: gibberish
+    - action: action_default_fallback
+
+- story: never mind cancels the trip form cleanly
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: deny
+    - action: action_handle_trip_form_deny
+    - active_loop: null
+
+- story: greeting mid-form resets to a clean start
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: greet
+    - action: action_handle_trip_form_greet
+    - active_loop: null
+
+- story: reset phrase mid-form starts the questions again
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: trip_form
+
+# --- Human handover variations ---------------------------------------------
+
+- story: a direct human request with a valid email on the first try
+  steps:
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - active_loop: null
+    - action: action_human_handover
+
+- story: a human request with an invalid email then a valid one
+  steps:
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - active_loop: handover_form
+    - active_loop: null
+    - action: action_human_handover
+
+- story: a human request interrupts the trip form
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: request_human_advisor
+    - action: action_handle_trip_form_human_request
+    - active_loop: null
+    - action: handover_form
+    - active_loop: handover_form
+    - active_loop: null
+    - action: action_human_handover
+
+- story: a human request is declined while the handover form is open
+  steps:
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - intent: deny
+    - action: action_handle_handover_deny
+    - active_loop: null
+
+- story: greeting resets an active handover form to a clean start
+  steps:
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - intent: greet
+    - action: action_handle_handover_form_greet
+    - active_loop: null
+
+- story: a human advisor is requested after a completed multi-city trip
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - active_loop: null
+    - action: action_human_handover
+
+# --- Miscellaneous realistic flows ------------------------------------------
+
+- story: a different transport mode is requested after the trip is complete
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: request_transport_mode
+    - action: action_show_route_options
+
+- story: hotels are asked for a named city with no active trip
+  steps:
+    - intent: ask_recommendation
+    - action: action_get_eco_recommendations
+
+- story: hotels are asked for a different named city while a trip is active
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: ask_recommendation
+    - action: action_get_eco_recommendations
+
+- story: no budget limit is selected
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+
+- story: an out-of-scope message arrives right after the greeting
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: out_of_scope
+    - action: utter_out_of_scope
+
+- story: a refresh after a completed trip still greets normally
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: greet
+    - action: utter_greet
+
+- story: a refresh mid-form is handled without corrupting the answer already given
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: greet
+    - action: action_handle_trip_form_greet
+    - active_loop: null
+
+- story: a refresh right after human handover completes still greets normally
+  steps:
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - active_loop: null
+    - action: action_human_handover
+    - intent: greet
+    - action: utter_greet
+
+- story: several thanks and a goodbye in sequence
+  steps:
+    - intent: thank
+    - action: utter_thank
+    - intent: thank
+    - action: utter_thank
+    - intent: goodbye
+    - action: action_say_goodbye
+
+
+- story: a budget given outside any form is handled
+  steps:
+    - intent: provide_budget
+    - action: action_handle_provide_intent_outside_form
+
+- story: dates given outside any form are handled
+  steps:
+    - intent: provide_dates
+    - action: action_handle_provide_intent_outside_form
+
+
+- story: affirming the greeting offer starts trip planning
+  steps:
+    - intent: greet
+    - action: utter_greet
+    - intent: affirm
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+
+- story: a sustainability preference given outside any form is acknowledged
+  steps:
+    - intent: provide_sustainability_preference
+    - action: action_handle_provide_intent_outside_form
+
+- story: an "i want to plan" phrasing mid-form restarts the flow
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: plan_trip
+    - action: action_handle_trip_form_plan_trip
+    - active_loop: trip_form
+
+- story: a saved trip with the wrong context is reopened after a reset
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: plan_trip
+    - action: action_handle_trip_form_plan_trip
+    - active_loop: trip_form
+
+# --- Privacy: erase my chat -------------------------------------------
+
+- story: user deletes their chat data
+  steps:
+    - intent: delete_my_data
+    - action: action_delete_my_data
+
+- story: user deletes their chat data in the middle of the trip form
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: delete_my_data
+    - action: action_delete_my_data
+    - active_loop: null
+
+- story: user deletes their chat data in the middle of the handover form
+  steps:
+    - intent: request_human_advisor
+    - action: action_handle_human_request
+    - action: handover_form
+    - active_loop: handover_form
+    - intent: delete_my_data
+    - action: action_delete_my_data
+    - active_loop: null
+
+# --- Public transport ---------------------------------------------------
+
+- story: user asks about public transport in a city
+  steps:
+    - intent: ask_public_transport
+    - action: action_show_public_transport
+
+- story: public transport question in the middle of the trip form
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: ask_public_transport
+    - action: action_handle_trip_form_info_question
+    - active_loop: trip_form
+
+# --- Typed reset commands ------------------------------------------------
+
+- story: a typed reset command starts over
+  steps:
+    - intent: reset_chat
+    - action: action_reset_chat
+
+- story: a typed reset command after a finished trip
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - active_loop: null
+    - action: action_reset_fallback_count
+    - action: action_confirm_trip_details
+    - action: action_show_trip_summary
+    - action: action_show_route_options
+    - action: action_get_eco_recommendations
+    - action: action_get_activities
+    - action: action_show_next_steps
+    - intent: reset_chat
+    - action: action_reset_chat
+
+- story: a typed reset command in the middle of the trip form
+  steps:
+    - intent: plan_trip
+    - action: action_reset_trip_slots
+    - action: trip_form
+    - active_loop: trip_form
+    - intent: reset_chat
+    - action: action_reset_chat
+    - active_loop: null
+
+
+- story: user answers the switch-to-a-lower-carbon-mode suggestion
+  steps:
+    - intent: request_transport_mode
+    - action: action_show_route_options
+    - intent: confirm_transport_choice
+    - action: action_confirm_transport_choice
+
+- story: user says whether the comparison changed their plan
+  steps:
+    - intent: impact_somewhat
+    - action: action_record_impact_feedback

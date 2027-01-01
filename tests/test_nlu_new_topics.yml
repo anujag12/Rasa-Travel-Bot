@@ -1,0 +1,81 @@
+version: "3.1"
+
+# Held-out sentences for the topics added in version 2, and for topics that an early draft of it handled worse than version 1.
+# Written before version 2 was trained. Kept apart from test_nlu.yml, so its 138 sentences stay comparable.
+
+nlu:
+- intent: ask_booking
+  examples: |
+    - go ahead and reserve it
+    - I'd like to complete my purchase
+    - is there a way to pay with paypal
+    - could you make the hotel booking on my behalf
+    - I still haven't got my ticket confirmation
+    - how do I get reimbursed for a cancelled reservation
+    - put two train seats on hold
+    - take me to the payment page
+
+- intent: ask_practical
+  examples: |
+    - at what hour is the first departure to [Vienna](destination)
+    - will I need a visa if I hold a Turkish passport
+    - how long would the journey to [Barcelona](destination) take
+    - what's the baggage limit
+    - do under 26s get a reduced fare
+    - is there a sleeper service to [Rome](destination)
+    - where do I change trains
+    - what ID should I carry across the border
+
+- intent: express_frustration
+  examples: |
+    - ugh, you're hopeless
+    - for the third time, that's wrong
+    - you clearly don't get what I mean
+    - I'm fed up with this
+    - this is going nowhere
+    - can you please pay attention
+    - what a rubbish chatbot
+    - stop asking me that
+
+- intent: ask_public_transport
+  examples: |
+    - is having a car necessary in [Rome](destination)
+    - what's the best way to travel across [Paris](destination)
+    - can tourists rely on the buses in [Lisbon](destination)
+    - how would I go from one neighbourhood to the next in [Berlin](destination)
+    - what do locals use to travel in [Vienna](destination)
+    - is it worth buying a metro pass in [Barcelona](destination)
+    - can I see [Amsterdam](destination) without driving anywhere
+    - ways to travel inside [Copenhagen](destination)
+
+- intent: ask_carbon_footprint
+  examples: |
+    - [Paris](origin) to [Vienna](destination), how much carbon
+    - what does flying from [Berlin](origin) to [Rome](destination) emit
+    - would the train to [Lisbon](destination) produce less CO2
+    - how harmful is flying to [Copenhagen](destination)
+    - I only want to know the emissions
+    - how big is my travel footprint
+    - is driving to [Amsterdam](destination) worse than the train for the climate
+    - tell me the kilos of CO2 for this
+
+- intent: ask_carbon_offset
+  examples: |
+    - I'd like to pay for my emissions to be balanced
+    - what's the price of compensating a flight
+    - any good projects to offset with
+    - could I make up for the carbon with a donation
+    - is there a way to be climate neutral after flying
+
+- intent: provide_destination
+  examples: |
+    - [Paris](destination), then [Berlin](destination), then [Rome](destination)
+    - [Barcelona](destination) first and then [Lisbon](destination)
+    - [Vienna](destination), [Paris](destination) and [Rome](destination)
+
+- intent: provide_dates
+  examples: |
+    - [5th to 9th of November](dates)
+    - [3 to 6 December](dates)
+    - around [late March](dates)
+    - [the second week of November](dates)
